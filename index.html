@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wardrobely — הארון שלך, כל בוקר מחדש</title>
+<style>
+:root{--navy:#203b5b;--blue:#477da8;--sky:#e8f1f8;--pale:#f5f8fb;--ink:#1d2936;--muted:#718096;--line:#e2eaf1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1180px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.7px;color:var(--navy)}.brand span{color:var(--blue)}
+nav{display:flex;gap:8px}.tab{border:0;background:transparent;padding:11px 17px;border-radius:12px;color:#65778a;font-size:14px;cursor:pointer}.tab.active{background:var(--sky);color:var(--navy);font-weight:700}
+.wrap{max-width:1180px;margin:38px auto;padding:0 24px}.eyebrow{font-size:12px;color:var(--blue);font-weight:800;letter-spacing:1.3px}
+h1{font-size:32px;letter-spacing:-1px;margin:8px 0;color:var(--navy)}.sub{color:var(--muted);margin:0 0 28px;line-height:1.6}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #294e6b08}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.look{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:white}.looktop{padding:16px 17px 8px;display:flex;justify-content:space-between;align-items:center}.looktop b{color:var(--navy)}.pill{background:var(--sky);color:var(--blue);font-size:11px;padding:5px 9px;border-radius:30px}
+.preview{height:330px;background:linear-gradient(180deg,#f3f7fa,#e7eef4);display:flex;align-items:center;justify-content:center;position:relative}.preview img{max-height:100%;max-width:100%;object-fit:contain}.preview .empty{color:#8397a9;text-align:center;padding:25px;line-height:1.7}
+.lookbody{padding:15px 17px 18px}.lookbody p{font-size:13px;color:var(--muted);margin:6px 0 14px}.actions{display:flex;gap:8px}
+button.primary{background:var(--navy);color:white;border:0;border-radius:11px;padding:11px 15px;cursor:pointer;font-weight:650}button.secondary{background:white;color:var(--navy);border:1px solid var(--line);border-radius:11px;padding:10px 13px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.filters{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}
+select,input,textarea{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:white;color:var(--ink);font:inherit}input[type=file]{max-width:100%}
+.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.item{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}.item img{width:100%;height:190px;object-fit:contain;background:#f1f5f8}.item div{padding:12px}.item small{color:var(--muted)}
+.emptybox{padding:45px 20px;text-align:center;color:var(--muted);border:1px dashed #cbd8e3;border-radius:16px;background:#fbfdff}.emptybox strong{display:block;color:var(--navy);margin-bottom:8px;font-size:17px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.6}.modal{position:fixed;inset:0;background:#10283e66;display:grid;place-items:center;z-index:20;padding:20px}.modalbox{background:white;padding:24px;border-radius:18px;width:min(460px,100%)}.modalbox h2{margin-top:0;color:var(--navy)}
+#toast{position:fixed;bottom:20px;left:20px;background:var(--navy);color:white;padding:12px 17px;border-radius:12px;display:none;z-index:30}
+@media(max-width:800px){.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.look{min-width:85%;scroll-snap-align:center}.items{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:14px 16px;flex-wrap:wrap}.wrap{margin:25px auto;padding:0 16px}h1{font-size:27px}nav{width:100%;overflow:auto}.tab{white-space:nowrap;flex:1;padding:10px 9px}.preview{height:300px}}
+</style></head>
+<body>
+<header><div class="top"><div class="brand">wardrobe<span>ly.</span></div><nav>
+<button class="tab active" data-tab="daily">הלוק היומי</button><button class="tab" data-tab="archive">ארכיון לוקים</button><button class="tab" data-tab="items">הפריטים שלי</button>
+</nav><button class="secondary" id="connectBtn">חיבור GitHub</button></div></header>
+<main class="wrap">
+<section id="daily">
+<div class="eyebrow">YOUR DAILY EDIT</div><h1>שלושה לוקים. בוקר אחד.</h1><p class="sub">בחירות יומיות מתוך הפריטים שבארון שלך, בקו נקי ומדויק.</p>
+<div class="toolbar"><div><b id="todayLabel"></b><div class="note" id="dailyHint">הוסף פריטים לארון כדי להתחיל להרכיב לוקים.</div></div><button class="primary" id="refreshLooks">רענן הצעות</button></div>
+<div id="dailyGrid" class="grid"></div>
+</section>
+<section id="archive" class="hidden">
+<div class="eyebrow">YOUR STYLE HISTORY</div><h1>ארכיון הלוקים</h1><p class="sub">כל הבחירות שלך, מסודרות לפי תאריך.</p>
+<div class="toolbar"><label>בחירת תאריך <input type="date" id="archiveDate"></label><button class="secondary" id="allDates">כל התאריכים</button></div><div id="archiveContent"></div>
+</section>
+<section id="items" class="hidden">
+<div class="eyebrow">THE WARDROBE</div><h1>הפריטים שלי</h1><p class="sub">הארון האישי שלך. כל פריט נשמר בנפרד לפי הקטגוריה שלו.</p>
+<div class="panel" style="margin-bottom:22px"><div class="toolbar"><b>הוספת פריט חדש</b><span class="note">תמונה אחת לכל פריט</span></div>
+<div class="row"><select id="itemType"><option value="shirts">חולצות</option><option value="pants">מכנסיים</option><option value="shoes">נעליים</option><option value="coats">מעילים</option></select><input id="itemName" placeholder="תיאור קצר, למשל: חולצת אוקספורד כחולה"><input type="file" id="itemFile" accept="image/*"><button class="primary" id="addItem">הוסף לארון</button></div><p class="note">נדרשת התחברות GitHub כדי לשמור תמונות ונתונים במאגר. הקטלוג יוצג גם לאחר רענון.</p></div>
+<div class="filters"><button class="secondary filter active" data-filter="all">הכל</button><button class="secondary filter" data-filter="shirts">חולצות</button><button class="secondary filter" data-filter="pants">מכנסיים</button><button class="secondary filter" data-filter="shoes">נעליים</button><button class="secondary filter" data-filter="coats">מעילים</button></div><div id="itemsGrid" class="items"></div>
+</section>
+</main>
+<div class="modal hidden" id="authModal"><div class="modalbox"><h2>חיבור ל-GitHub</h2><p class="note">צור Fine-grained Personal Access Token עם הרשאת Contents: Read and write למאגר guyvaknin54/wardrobely בלבד. האסימון נשמר בזיכרון הלשונית בלבד.</p><input id="tokenInput" type="password" placeholder="github_pat_..." style="width:100%;margin:10px 0"><div class="row"><button class="primary" id="saveToken">התחבר</button><button class="secondary" id="cancelAuth">ביטול</button></div><p class="note">אפשר ליצור אסימון ב-GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.</p></div></div>
+<div id="toast"></div>
+<script>
+const OWNER='guyvaknin54',REPO='wardrobely',BRANCH='main';
+const dirs={shirts:'חולצות',pants:'מכנסיים',shoes:'נעליים',coats:'מעילים'};
+let token=sessionStorage.getItem('wardrobely_token')||'',catalog=[],archive={},filter='all',daily=[];
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)};
+const api=async(path,opts={})=>{if(!token)throw Error('צריך להתחבר ל-GitHub');const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+path,{...opts,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(opts.headers||{})}});if(!r.ok)throw Error((await r.json()).message||'GitHub API error');return r.json()};
+const getFile=async(path)=>{try{const d=await api(path);const raw=atob(d.content.replace(/\n/g,''));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));return {text:new TextDecoder().decode(bytes),sha:d.sha}}catch(e){if(String(e.message).includes('Not Found'))return null;throw e}};
+const putFile=async(path,content,message,sha)=>{const bytes=new TextEncoder().encode(content);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));const body={message,content:btoa(binary),branch:BRANCH};if(sha)body.sha=sha;return api(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})};
+const uploadImage=async(path,file)=>{const b64=await new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(rd.result.split(',')[1]);rd.onerror=rej;rd.readAsDataURL(file)});return api(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Add wardrobe image '+path,content:b64,branch:BRANCH})})};
+async function loadData(){if(!token){render();return}try{const c=await getFile('data/catalog.json'),a=await getFile('data/archive.json');catalog=c?JSON.parse(c.text).items:[];archive=a?JSON.parse(a.text).days:{};render()}catch(e){toast(e.message)}}
+async function saveJson(path,obj,msg){const old=await getFile(path);await putFile(path,JSON.stringify(obj,null,2)+'\n',msg,old?.sha)}
+function dateNow(){return new Date().toLocaleDateString('en-CA')}
+function labelDate(d){return new Date(d+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function render(){ $('todayLabel').textContent=labelDate(dateNow());renderItems();renderArchive();renderDaily()}
+function renderItems(){const list=catalog.filter(x=>filter==='all'||x.type===filter);$('itemsGrid').innerHTML=list.length?list.map(x=>'<article class="item"><img src="'+x.url+'" alt=""><div><b>'+esc(x.name)+'</b><br><small>'+dirs[x.type]+'</small></div></article>').join(''):'<div class="emptybox" style="grid-column:1/-1"><strong>הארון עדיין ריק</strong>העלה תמונה של פריט ראשון כדי להתחיל.</div>'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderDaily(){const todays=archive[dateNow()]||[];daily=todays.length?todays:makeSuggestions();$('dailyHint').textContent=catalog.length?'שלוש הצעות מתוך הפריטים שלך. שמור את הלוק כדי להוסיף אותו לארכיון.':'הארון שלך מחכה לפריטים הראשונים. הוסף חולצות, מכנסיים ונעליים בלשונית הפריטים שלי.';$('dailyGrid').innerHTML=[0,1,2].map((n)=>{const l=daily[n];return '<article class="look"><div class="looktop"><b>לוק '+(n+1)+'</b><span class="pill">'+(l?'הצעה יומית':'בהמתנה')+'</span></div><div class="preview">'+(l&&l.image?'<img src="'+l.image+'">':'<div class="empty">✦<br><b>הלוק הבא שלך</b><br>הוסף פריטים כדי להרכיב את ההופעה</div>')+'</div><div class="lookbody"><b>'+esc(l?.title||'ממתין לפריטים בארון')+'</b><p>'+esc(l?.description||'הצעות יופיעו כאן לאחר הוספת פריטים.')+'</p><div class="actions"><button class="primary" '+(!l?'disabled':'')+' onclick="saveLook('+n+')">שמור לארכיון</button></div></div></article>'}).join('')}
+function makeSuggestions(){if(!catalog.length)return [];const by=t=>catalog.filter(x=>x.type===t);const shirts=by('shirts'),pants=by('pants'),shoes=by('shoes'),coats=by('coats');if(!shirts.length||!pants.length||!shoes.length)return [];return [0,1,2].map(i=>({title:'שילוב '+(i+1),description:[shirts[i%shirts.length].name,pants[i%pants.length].name,shoes[i%shoes.length].name].join(' · '),parts:[shirts[i%shirts.length],pants[i%pants.length],shoes[i%shoes.length],...(coats.length?[coats[i%coats.length]]:[])]}))}
+async function composeLook(l){if(!l.parts)return null;const canvas=document.createElement('canvas');canvas.width=700;canvas.height=1000;const ctx=canvas.getContext('2d');ctx.fillStyle='#edf3f8';ctx.fillRect(0,0,700,1000);const body=new Image();body.crossOrigin='anonymous';body.src='profile/full-body.jpg';await new Promise((r,j)=>{body.onload=r;body.onerror=j});ctx.drawImage(body,0,0,700,1000);return canvas.toDataURL('image/jpeg',.88)}
+async function saveLook(n){try{const l=daily[n];if(!l)return;let data=l.image;if(!data)data=await composeLook(l);if(!data){toast('לא ניתן ליצור תמונת לוק עדיין');return}const blob=await (await fetch(data)).blob();const file=new File([blob],'look-'+(n+1)+'.jpg',{type:'image/jpeg'});const day=dateNow(),path='archive/'+day+'/look-'+(n+1)+'.jpg';await uploadImage(path,file);const url='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BRANCH+'/'+path;l.image=url;const entries=archive[day]||[];entries[n]={title:l.title,description:l.description,image:url,path};archive[day]=entries;await saveJson('data/archive.json',{days:archive},'Archive daily look');toast('הלוק נשמר בארכיון');renderArchive()}catch(e){toast('שמירה נכשלה: '+e.message)}}
+function renderArchive(){const d=$('archiveDate').value||dateNow(),days=Object.keys(archive).sort().reverse();const selected=archive[d]||[];$('archiveContent').innerHTML=selected.length?'<div class="grid">'+selected.map((l,i)=>'<article class="look"><div class="looktop"><b>לוק '+(i+1)+'</b><span class="pill">'+d+'</span></div><div class="preview"><img src="'+l.image+'"></div><div class="lookbody"><b>'+esc(l.title)+'</b><p>'+esc(l.description)+'</p></div></article>').join('')+'</div>':'<div class="emptybox"><strong>אין לוקים בתאריך הזה</strong>'+(days.length?'בחר תאריך אחר או שמור לוק יומי חדש.':'הארכיון יתמלא כשתשמור לוקים מהמסך היומי.')+'</div>'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['daily','archive','items'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='archive')renderArchive()});
+$('connectBtn').onclick=()=>$('authModal').classList.remove('hidden');$('cancelAuth').onclick=()=>$('authModal').classList.add('hidden');
+$('saveToken').onclick=async()=>{token=$('tokenInput').value.trim();try{await api('data/catalog.json');sessionStorage.setItem('wardrobely_token',token);$('authModal').classList.add('hidden');$('connectBtn').textContent='GitHub מחובר';await loadData();toast('החיבור הצליח')}catch(e){token='';toast('לא הצלחתי להתחבר: '+e.message)}};
+$('addItem').onclick=async()=>{try{if(!token)throw Error('חבר GitHub תחילה');const f=$('itemFile').files[0],name=$('itemName').value.trim(),type=$('itemType').value;if(!f||!name)throw Error('בחר תמונה והזן תיאור');const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const filename=Date.now()+'-'+name.toLowerCase().replace(/[^a-z0-9א-ת]+/g,'-')+'.'+ext;const path='wardrobe/'+type+'/'+filename;await uploadImage(path,f);catalog.push({id:Date.now(),type,name,path,url:'https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BRANCH+'/'+path});await saveJson('data/catalog.json',{items:catalog},'Update wardrobe catalog');$('itemName').value='';$('itemFile').value='';render();toast('הפריט נוסף לארון')}catch(e){toast(e.message)}};
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderItems()});
+$('archiveDate').onchange=renderArchive;$('allDates').onclick=()=>{$('archiveDate').value='';renderArchive()};$('refreshLooks').onclick=()=>{daily=makeSuggestions();renderDaily()};
+if(token){$('connectBtn').textContent='GitHub מחובר';loadData()}else render();
+</script></body></html>
